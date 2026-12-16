@@ -1,0 +1,904 @@
+[
+ {
+  "dir": "apache/luckiestguy",
+  "family": "Luckiest Guy",
+  "category": "DISPLAY",
+  "files": [
+   "LuckiestGuy-Regular.ttf"
+  ],
+  "lic": "apache"
+ },
+ {
+  "dir": "apache/permanentmarker",
+  "family": "Permanent Marker",
+  "category": "HANDWRITING",
+  "files": [
+   "PermanentMarker-Regular.ttf"
+  ],
+  "lic": "apache"
+ },
+ {
+  "dir": "apache/rancho",
+  "family": "Rancho",
+  "category": "HANDWRITING",
+  "files": [
+   "Rancho-Regular.ttf"
+  ],
+  "lic": "apache"
+ },
+ {
+  "dir": "apache/specialelite",
+  "family": "Special Elite",
+  "category": "DISPLAY",
+  "files": [
+   "SpecialElite-Regular.ttf"
+  ],
+  "lic": "apache"
+ },
+ {
+  "dir": "ofl/abrilfatface",
+  "family": "Abril Fatface",
+  "category": "DISPLAY",
+  "files": [
+   "AbrilFatface-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/aldrich",
+  "family": "Aldrich",
+  "category": "SANS_SERIF",
+  "files": [
+   "Aldrich-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/alfaslabone",
+  "family": "Alfa Slab One",
+  "category": "DISPLAY",
+  "files": [
+   "AlfaSlabOne-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/amaticsc",
+  "family": "Amatic SC",
+  "category": "HANDWRITING",
+  "files": [
+   "AmaticSC-Regular.ttf",
+   "AmaticSC-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/anton",
+  "family": "Anton",
+  "category": "DISPLAY",
+  "files": [
+   "Anton-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/archivoblack",
+  "family": "Archivo Black",
+  "category": "SANS_SERIF",
+  "files": [
+   "ArchivoBlack-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/arvo",
+  "family": "Arvo",
+  "category": "SERIF",
+  "files": [
+   "Arvo-Regular.ttf",
+   "Arvo-Italic.ttf",
+   "Arvo-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/audiowide",
+  "family": "Audiowide",
+  "category": "DISPLAY",
+  "files": [
+   "Audiowide-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/bangers",
+  "family": "Bangers",
+  "category": "DISPLAY",
+  "files": [
+   "Bangers-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/barlow",
+  "family": "Barlow",
+  "category": "SANS_SERIF",
+  "files": [
+   "Barlow-Regular.ttf",
+   "Barlow-Italic.ttf",
+   "Barlow-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/bebasneue",
+  "family": "Bebas Neue",
+  "category": "DISPLAY",
+  "files": [
+   "BebasNeue-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/bitter",
+  "family": "Bitter",
+  "category": "SERIF",
+  "files": [
+   "Bitter[wght].ttf",
+   "Bitter-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/blackopsone",
+  "family": "Black Ops One",
+  "category": "DISPLAY",
+  "files": [
+   "BlackOpsOne-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/bungee",
+  "family": "Bungee",
+  "category": "DISPLAY",
+  "files": [
+   "Bungee-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/caveat",
+  "family": "Caveat",
+  "category": "HANDWRITING",
+  "files": [
+   "Caveat[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/chakrapetch",
+  "family": "Chakra Petch",
+  "category": "SANS_SERIF",
+  "files": [
+   "ChakraPetch-Regular.ttf",
+   "ChakraPetch-Italic.ttf",
+   "ChakraPetch-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/cinzel",
+  "family": "Cinzel",
+  "category": "SERIF",
+  "files": [
+   "Cinzel[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/comfortaa",
+  "family": "Comfortaa",
+  "category": "DISPLAY",
+  "files": [
+   "Comfortaa[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/cormorantgaramond",
+  "family": "Cormorant Garamond",
+  "category": "SERIF",
+  "files": [
+   "CormorantGaramond[wght].ttf",
+   "CormorantGaramond-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/courierprime",
+  "family": "Courier Prime",
+  "category": "MONOSPACE",
+  "files": [
+   "CourierPrime-Regular.ttf",
+   "CourierPrime-Italic.ttf",
+   "CourierPrime-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/coustard",
+  "family": "Coustard",
+  "category": "SERIF",
+  "files": [
+   "Coustard-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/creepster",
+  "family": "Creepster",
+  "category": "DISPLAY",
+  "files": [
+   "Creepster-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/crimsontext",
+  "family": "Crimson Text",
+  "category": "SERIF",
+  "files": [
+   "CrimsonText-Regular.ttf",
+   "CrimsonText-Italic.ttf",
+   "CrimsonText-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/dancingscript",
+  "family": "Dancing Script",
+  "category": "HANDWRITING",
+  "files": [
+   "DancingScript[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/dmserifdisplay",
+  "family": "DM Serif Display",
+  "category": "SERIF",
+  "files": [
+   "DMSerifDisplay-Regular.ttf",
+   "DMSerifDisplay-Italic.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/ebgaramond",
+  "family": "EB Garamond",
+  "category": "SERIF",
+  "files": [
+   "EBGaramond[wght].ttf",
+   "EBGaramond-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/eczar",
+  "family": "Eczar",
+  "category": "SERIF",
+  "files": [
+   "Eczar[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/electrolize",
+  "family": "Electrolize",
+  "category": "SANS_SERIF",
+  "files": [
+   "Electrolize-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/exo2",
+  "family": "Exo 2",
+  "category": "SANS_SERIF",
+  "files": [
+   "Exo2[wght].ttf",
+   "Exo2-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/fasterone",
+  "family": "Faster One",
+  "category": "DISPLAY",
+  "files": [
+   "FasterOne-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/firacode",
+  "family": "Fira Code",
+  "category": "MONOSPACE",
+  "files": [
+   "FiraCode[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/fredoka",
+  "family": "Fredoka",
+  "category": "SANS_SERIF",
+  "files": [
+   "Fredoka[wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/greatvibes",
+  "family": "Great Vibes",
+  "category": "HANDWRITING",
+  "files": [
+   "GreatVibes-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/gruppo",
+  "family": "Gruppo",
+  "category": "DISPLAY",
+  "files": [
+   "Gruppo-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/ibmplexmono",
+  "family": "IBM Plex Mono",
+  "category": "MONOSPACE",
+  "files": [
+   "IBMPlexMono-Regular.ttf",
+   "IBMPlexMono-Italic.ttf",
+   "IBMPlexMono-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/ibmplexsans",
+  "family": "IBM Plex Sans",
+  "category": "SANS_SERIF",
+  "files": [
+   "IBMPlexSans[wdth,wght].ttf",
+   "IBMPlexSans-Italic[wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/ibmplexserif",
+  "family": "IBM Plex Serif",
+  "category": "SERIF",
+  "files": [
+   "IBMPlexSerif-Regular.ttf",
+   "IBMPlexSerif-Italic.ttf",
+   "IBMPlexSerif-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/inconsolata",
+  "family": "Inconsolata",
+  "category": "SANS_SERIF",
+  "files": [
+   "Inconsolata[wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/inter",
+  "family": "Inter",
+  "category": "SANS_SERIF",
+  "files": [
+   "Inter[opsz,wght].ttf",
+   "Inter-Italic[opsz,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/josefinsans",
+  "family": "Josefin Sans",
+  "category": "SANS_SERIF",
+  "files": [
+   "JosefinSans[wght].ttf",
+   "JosefinSans-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/kanit",
+  "family": "Kanit",
+  "category": "SANS_SERIF",
+  "files": [
+   "Kanit-Regular.ttf",
+   "Kanit-Italic.ttf",
+   "Kanit-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/kaushanscript",
+  "family": "Kaushan Script",
+  "category": "HANDWRITING",
+  "files": [
+   "KaushanScript-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/lato",
+  "family": "Lato",
+  "category": "SANS_SERIF",
+  "files": [
+   "Lato-Regular.ttf",
+   "Lato-Italic.ttf",
+   "Lato-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/librebaskerville",
+  "family": "Libre Baskerville",
+  "category": "SERIF",
+  "files": [
+   "LibreBaskerville[wght].ttf",
+   "LibreBaskerville-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/lobster",
+  "family": "Lobster",
+  "category": "DISPLAY",
+  "files": [
+   "Lobster-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/lora",
+  "family": "Lora",
+  "category": "SERIF",
+  "files": [
+   "Lora[wght].ttf",
+   "Lora-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/majormonodisplay",
+  "family": "Major Mono Display",
+  "category": "MONOSPACE",
+  "files": [
+   "MajorMonoDisplay-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/merriweather",
+  "family": "Merriweather",
+  "category": "SERIF",
+  "files": [
+   "Merriweather[opsz,wdth,wght].ttf",
+   "Merriweather-Italic[opsz,wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/michroma",
+  "family": "Michroma",
+  "category": "SANS_SERIF",
+  "files": [
+   "Michroma-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/monoton",
+  "family": "Monoton",
+  "category": "DISPLAY",
+  "files": [
+   "Monoton-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/montserrat",
+  "family": "Montserrat",
+  "category": "SANS_SERIF",
+  "files": [
+   "Montserrat[wght].ttf",
+   "Montserrat-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/neonderthaw",
+  "family": "Neonderthaw",
+  "category": "HANDWRITING",
+  "files": [
+   "Neonderthaw-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/notosans",
+  "family": "Noto Sans",
+  "category": "SANS_SERIF",
+  "files": [
+   "NotoSans[wdth,wght].ttf",
+   "NotoSans-Italic[wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/notoserif",
+  "family": "Noto Serif",
+  "category": "SERIF",
+  "files": [
+   "NotoSerif[wdth,wght].ttf",
+   "NotoSerif-Italic[wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/nunito",
+  "family": "Nunito",
+  "category": "SANS_SERIF",
+  "files": [
+   "Nunito[wght].ttf",
+   "Nunito-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/oldstandardtt",
+  "family": "Old Standard TT",
+  "category": "SERIF",
+  "files": [
+   "OldStandard-Regular.ttf",
+   "OldStandard-Italic.ttf",
+   "OldStandard-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/opensans",
+  "family": "Open Sans",
+  "category": "SANS_SERIF",
+  "files": [
+   "OpenSans[wdth,wght].ttf",
+   "OpenSans-Italic[wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/orbitron",
+  "family": "Orbitron",
+  "category": "SANS_SERIF",
+  "files": [
+   "Orbitron[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/oswald",
+  "family": "Oswald",
+  "category": "SANS_SERIF",
+  "files": [
+   "Oswald[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/pacifico",
+  "family": "Pacifico",
+  "category": "HANDWRITING",
+  "files": [
+   "Pacifico-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/playfairdisplay",
+  "family": "Playfair Display",
+  "category": "SERIF",
+  "files": [
+   "PlayfairDisplay[wght].ttf",
+   "PlayfairDisplay-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/poppins",
+  "family": "Poppins",
+  "category": "SANS_SERIF",
+  "files": [
+   "Poppins-Regular.ttf",
+   "Poppins-Italic.ttf",
+   "Poppins-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/pressstart2p",
+  "family": "Press Start 2P",
+  "category": "DISPLAY",
+  "files": [
+   "PressStart2P-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/ptsans",
+  "family": "PT Sans",
+  "category": "SANS_SERIF",
+  "files": [
+   "PT_Sans-Web-Regular.ttf",
+   "PT_Sans-Web-Italic.ttf",
+   "PT_Sans-Web-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/ptserif",
+  "family": "PT Serif",
+  "category": "SERIF",
+  "files": [
+   "PT_Serif-Web-Regular.ttf",
+   "PT_Serif-Web-Italic.ttf",
+   "PT_Serif-Web-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/quantico",
+  "family": "Quantico",
+  "category": "SANS_SERIF",
+  "files": [
+   "Quantico-Regular.ttf",
+   "Quantico-Italic.ttf",
+   "Quantico-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/quicksand",
+  "family": "Quicksand",
+  "category": "SANS_SERIF",
+  "files": [
+   "Quicksand[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/rajdhani",
+  "family": "Rajdhani",
+  "category": "SANS_SERIF",
+  "files": [
+   "Rajdhani-Regular.ttf",
+   "Rajdhani-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/raleway",
+  "family": "Raleway",
+  "category": "SANS_SERIF",
+  "files": [
+   "Raleway[wght].ttf",
+   "Raleway-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/righteous",
+  "family": "Righteous",
+  "category": "DISPLAY",
+  "files": [
+   "Righteous-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/rubik",
+  "family": "Rubik",
+  "category": "SANS_SERIF",
+  "files": [
+   "Rubik[wght].ttf",
+   "Rubik-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/russoone",
+  "family": "Russo One",
+  "category": "SANS_SERIF",
+  "files": [
+   "RussoOne-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/sacramento",
+  "family": "Sacramento",
+  "category": "HANDWRITING",
+  "files": [
+   "Sacramento-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/sharetechmono",
+  "family": "Share Tech Mono",
+  "category": "MONOSPACE",
+  "files": [
+   "ShareTechMono-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/shrikhand",
+  "family": "Shrikhand",
+  "category": "DISPLAY",
+  "files": [
+   "Shrikhand-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/silkscreen",
+  "family": "Silkscreen",
+  "category": "DISPLAY",
+  "files": [
+   "Silkscreen-Regular.ttf",
+   "Silkscreen-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/sixcaps",
+  "family": "Six Caps",
+  "category": "SANS_SERIF",
+  "files": [
+   "SixCaps.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/sourcesans3",
+  "family": "Source Sans 3",
+  "category": "SANS_SERIF",
+  "files": [
+   "SourceSans3[wght].ttf",
+   "SourceSans3-Italic[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/spacegrotesk",
+  "family": "Space Grotesk",
+  "category": "SANS_SERIF",
+  "files": [
+   "SpaceGrotesk[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/spacemono",
+  "family": "Space Mono",
+  "category": "MONOSPACE",
+  "files": [
+   "SpaceMono-Regular.ttf",
+   "SpaceMono-Italic.ttf",
+   "SpaceMono-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/staatliches",
+  "family": "Staatliches",
+  "category": "DISPLAY",
+  "files": [
+   "Staatliches-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/teko",
+  "family": "Teko",
+  "category": "SANS_SERIF",
+  "files": [
+   "Teko[wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/tektur",
+  "family": "Tektur",
+  "category": "SANS_SERIF",
+  "files": [
+   "Tektur[wdth,wght].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/tiltneon",
+  "family": "Tilt Neon",
+  "category": "DISPLAY",
+  "files": [
+   "TiltNeon[XROT,YROT].ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/titanone",
+  "family": "Titan One",
+  "category": "DISPLAY",
+  "files": [
+   "TitanOne-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/turretroad",
+  "family": "Turret Road",
+  "category": "DISPLAY",
+  "files": [
+   "TurretRoad-Regular.ttf",
+   "TurretRoad-Bold.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/unifrakturmaguntia",
+  "family": "UnifrakturMaguntia",
+  "category": "DISPLAY",
+  "files": [
+   "UnifrakturMaguntia-Book.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/vt323",
+  "family": "VT323",
+  "category": "MONOSPACE",
+  "files": [
+   "VT323-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/yesevaone",
+  "family": "Yeseva One",
+  "category": "DISPLAY",
+  "files": [
+   "YesevaOne-Regular.ttf"
+  ],
+  "lic": "ofl"
+ },
+ {
+  "dir": "ofl/zillaslab",
+  "family": "Zilla Slab",
+  "category": "SERIF",
+  "files": [
+   "ZillaSlab-Regular.ttf",
+   "ZillaSlab-Italic.ttf",
+   "ZillaSlab-Bold.ttf"
+  ],
+  "lic": "ofl"
+ }
+]

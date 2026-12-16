@@ -1,0 +1,101 @@
+{
+  "name": "glyphwave",
+  "version": "1.1.0",
+  "description": "Glyphwave: identify fonts from pictures, make your own font files, and write with your own drawn letters.",
+  "main": "src/main/main.mjs",
+  "scripts": {
+    "start": "electron .",
+    "test:identify": "node test/identifyAccuracy.mjs",
+    "dist": "electron-builder --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:mac": "electron-builder --mac --publish never"
+  },
+  "keywords": [],
+  "author": {
+    "name": "Emmanuel Hoachlander"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "fonteditor-core": "^2.6.3",
+    "opentype.js": "^2.0.2"
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0",
+    "pngjs": "^7.0.0"
+  },
+  "type": "module",
+  "productName": "Glyphwave",
+  "build": {
+    "appId": "com.glyphwave.app",
+    "productName": "Glyphwave",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "fonts/**/*",
+      "assets/icon.png",
+      "package.json",
+      "!test/**",
+      "!test-output/**"
+    ],
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Graphics",
+      "icon": "assets/icon.png",
+      "artifactName": "Glyphwave-${version}-linux-${arch}.${ext}",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "signAndEditExecutable": false,
+      "artifactName": "Glyphwave-${version}-windows-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Glyphwave-${version}-windows-setup.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "icon": "assets/icon.png",
+      "category": "public.app-category.graphics-design",
+      "artifactName": "Glyphwave-${version}-mac-${arch}.${ext}"
+    },
+    "publish": null
+  },
+  "desktopName": "glyphwave.desktop"
+}
