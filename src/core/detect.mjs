@@ -31,7 +31,7 @@ export function detectGlyphs(rgba, width, height, options = {}) {
       for (let i = 0; i < ink.data.length; i++) if (grid.lineMask[i]) ink.data[i] = 0;
       const r = glyphsFromGrid(grid, mask, ink.data);
       if (r.glyphs.length >= 2 || layout === 'grid') {
-        return { width, height, ink, mask: r.mask, labels: r.labels, comps: r.comps, glyphs: r.glyphs, threshold, darkText, grid };
+        return { width, height, ink, mask: r.mask, labels: r.labels, comps: r.comps, glyphs: r.glyphs, threshold, darkText, grid, lum, labelMask: r.labelMask };
       }
     }
   }

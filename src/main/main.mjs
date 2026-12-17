@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import { setupFontSites, importFontFiles } from './fontsites.mjs';
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -20,15 +21,25 @@ let worker = null;
 let reqId = 0;
 const pending = new Map();
 
+// The places each system keeps its fonts. Glyphwave looks in all of them, with no setup.
 function systemFontDirs() {
   const home = os.homedir();
+  let dirs;
   if (process.platform === 'win32') {
-    const windir = process.env.WINDIR || 'C:\\Windows';
-    return [path.join(windir, 'Fonts'), path.join(process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Microsoft', 'Windows', 'Fonts')];
+    const windir = process.env.WINDIR || process.env.SystemRoot || 'C:\\Windows';
+    dirs = [path.join(windir, 'Fonts'), path.join(process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Microsoft', 'Windows', 'Fonts')];
+  } else if (process.platform === 'darwin') {
+    dirs = ['/System/Library/Fonts', '/Library/Fonts', path.join(home, 'Library', 'Fonts'), '/Network/Library/Fonts'];
+  } else {
+    const dataHome = process.env.XDG_DATA_HOME || path.join(home, '.local', 'share');
+    const dataDirs = (process.env.XDG_DATA_DIRS || '/usr/local/share:/usr/share').split(':').filter(Boolean);
+    dirs = [...dataDirs.map((d) => path.join(d, 'fonts')), '/usr/share/fonts', '/usr/local/share/fonts', path.join(dataHome, 'fonts'), path.join(home, '.fonts')];
   }
-  if (process.platform === 'darwin') return ['/System/Library/Fonts', '/Library/Fonts', path.join(home, 'Library', 'Fonts')];
-  return ['/usr/share/fonts', '/usr/local/share/fonts', path.join(home, '.local', 'share', 'fonts'), path.join(home, '.fonts')];
+  // drop repeats and folders that sit inside another one on the list
+  const uniq = [...new Set(dirs.map((d) => path.resolve(d)))];
+  return uniq.filter((d) => !uniq.some((o) => o !== d && d.startsWith(o + path.sep)));
 }
+const downloadDir = () => path.join(app.getPath('userData'), 'downloaded-fonts');
 
 function startWorker() {
   worker = new Worker(path.join(__dirname, 'fontWorker.mjs'), {
@@ -37,6 +48,7 @@ function startWorker() {
       bundledDir: path.join(ROOT, 'fonts', 'bundled'),
       systemDirs: systemFontDirs(),
       onlineDir: onlineDir(),
+      downloadDir: downloadDir(),
       settingsFile: settingsFile(),
     },
   });
@@ -61,7 +73,14 @@ function askWorker(msg, transfer) {
   });
 }
 
-const fontStatus = { ready: false, count: 0, progress: null };
+const fontStatus = { ready: false, count: 0, progress: null, places: null };
+
+// Rebuild the font list after fonts were added, and tell the window when it's done.
+async function fontsAdded(info) {
+  fontStatus.ready = false;
+  await askWorker({ cmd: 'build' }).catch(() => {});
+  if (win && !win.isDestroyed()) win.webContents.send('fonts:added', info);
+}
 
 // ---- settings (your own font folders) ----
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -147,6 +166,7 @@ async function onlineDownload(categories) {
 
 // Only these sites are opened in the web browser from inside the app.
 const WEB_HOSTS = new Set(['www.dafont.com', 'fonts.google.com', 'fontsource.org', 'duckduckgo.com', 'www.fontspace.com', 'www.1001fonts.com', 'www.fontsquirrel.com']);
+let fontSites = null;
 
 function setupIpc() {
   ipcMain.handle('fonts:status', () => fontStatus);
@@ -161,6 +181,22 @@ function setupIpc() {
     return new Uint8Array(fs.readFileSync(file));
   });
   ipcMain.handle('fonts:showInFolder', (_e, file) => shell.showItemInFolder(file));
+  // where fonts were found: the system folders (with counts) and fonts downloaded in Glyphwave
+  ipcMain.handle('fonts:places', () => fontStatus.places);
+  ipcMain.handle('fonts:openDownloads', () => { fs.mkdirSync(downloadDir(), { recursive: true }); return shell.openPath(downloadDir()); });
+  ipcMain.handle('fonts:addFiles', async () => {
+    const r = await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], title: 'Choose font files or zips you downloaded',
+      filters: [{ name: 'Fonts and zips', extensions: ['ttf', 'otf', 'ttc', 'zip'] }] });
+    if (r.canceled || !r.filePaths.length) return null;
+    let fonts = [];
+    const errors = [];
+    for (const f of r.filePaths) {
+      try { fonts = fonts.concat(importFontFiles(downloadDir(), [{ name: path.basename(f), data: fs.readFileSync(f) }], path.basename(f).replace(/\.(zip|ttf|otf|ttc)$/i, ''))); }
+      catch (e) { errors.push(`${path.basename(f)}: ${e.message}`); }
+    }
+    if (fonts.length) fontsAdded({ name: r.filePaths.length === 1 ? path.basename(r.filePaths[0]) : `${r.filePaths.length} files`, fonts });
+    return { fonts, errors };
+  });
   ipcMain.handle('fonts:folders', () => readSettings().folders || []);
   ipcMain.handle('fonts:addFolder', async () => {
     const r = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Choose a folder with fonts you downloaded' });
@@ -329,9 +365,10 @@ app.whenReady().then(() => {
     { role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' },
   ]) : null);
   setupIpc();
+  fontSites = setupFontSites({ downloadDir: downloadDir(), onFontsAdded: fontsAdded, rootUrl: 'gw://app/', preload: path.join(__dirname, 'fontsites-preload.cjs') });
   startWorker();
   worker.on('message', (m) => {
-    if (m.type === 'ready') { fontStatus.ready = true; fontStatus.count = m.count; fontStatus.progress = null; }
+    if (m.type === 'ready') { fontStatus.ready = true; fontStatus.count = m.count; fontStatus.progress = null; fontStatus.places = m.places || null; }
     if (m.type === 'progress') fontStatus.progress = { done: m.done, total: m.total };
   });
   createWindow();

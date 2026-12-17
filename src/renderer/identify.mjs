@@ -27,11 +27,11 @@ export class IdentifyView {
     this.onlineRemoveBtn = el('button', { class: 'btn small ghost', onclick: () => this.onlineRemove() }, 'Remove');
     this.folderList = el('div', { class: 'folder-list' });
     this.lookupInput = el('input', { type: 'text', class: 'text', placeholder: 'Font name, or words like "disney script"' });
-    const site = (label, url, title) => el('button', { class: 'btn small ghost', title, onclick: () => this.lookup(url) }, label);
+    const site = (label, id, title) => el('button', { class: 'btn small ghost', title, onclick: () => this.lookup(id) }, label);
     side.append(el('div', { class: 'panel-block' },
       el('h3', {}, '3 · Search'),
       el('label', { class: 'check' }, this.useInstalled, 'Fonts installed on this computer'),
-      el('label', { class: 'check' }, this.useFolders, 'Your font folders'),
+      el('label', { class: 'check' }, this.useFolders, 'Your font folders and downloaded fonts'),
       el('label', { class: 'check' }, this.useOnline, 'Online library (when downloaded)'),
       this.findBtn,
       el('div', { class: 'small muted' }, 'Named letters count most. Unnamed ones are still used, but give weaker clues.')),
@@ -42,23 +42,32 @@ export class IdentifyView {
       this.onlineInfo, this.onlineBar,
       el('div', { class: 'row' }, this.onlineBtn, this.onlineRemoveBtn)),
     el('div', { class: 'panel-block' },
-      el('h3', {}, 'Your font folders'),
-      el('div', { class: 'small muted' }, 'Downloaded fonts from DaFont, FontSpace or other sites? Unzip them into a folder and add it here, and Glyphwave will search them too, without installing them.'),
-      this.folderList,
-      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => this.addFolder() }, 'Add a folder'))),
-    el('div', { class: 'panel-block' },
-      el('h3', {}, 'Look it up on free font sites'),
-      el('div', { class: 'small muted' }, 'These sites have no way for apps to search them by letter shape, so this opens their search in your web browser. Check the licence on each font page: many DaFont fonts are free for personal use only.'),
+      el('h3', {}, 'Free font sites'),
+      el('div', { class: 'small muted' }, "These sites don't let apps search them, so Glyphwave opens them in its own window. Search and download there as usual: any font you download is added to Glyphwave's search right away, and the search runs again. Check the licence on each font page, since many DaFont fonts are free for personal use only."),
       this.lookupInput,
       el('div', { class: 'row wrap' },
-        site('DaFont', (q) => `https://www.dafont.com/search.php?q=${q}`, 'Search DaFont'),
-        site('FontSpace', (q) => `https://duckduckgo.com/?q=${q}+site%3Afontspace.com`, 'Search FontSpace pages'),
-        site('1001 Fonts', (q) => `https://duckduckgo.com/?q=${q}+site%3A1001fonts.com`, 'Search 1001 Fonts pages'),
-        site('Font Squirrel', (q) => `https://duckduckgo.com/?q=${q}+site%3Afontsquirrel.com`, 'Search Font Squirrel pages'),
-        site('Google Fonts', (q) => `https://fonts.google.com/?query=${q}`, 'Search Google Fonts'))));
+        site('DaFont', 'dafont', 'Open DaFont'),
+        site('FontSpace', 'fontspace', 'Open FontSpace'),
+        site('Google Fonts', 'google', 'Open Google Fonts'),
+        site('1001 Fonts', '1001', 'Open 1001 Fonts'),
+        site('Font Squirrel', 'squirrel', 'Open Font Squirrel'))),
+    el('div', { class: 'panel-block' },
+      el('h3', {}, 'Where Glyphwave looks for fonts'),
+      el('div', { class: 'small muted' }, 'Found on this computer automatically:'),
+      this.placesList = el('div', { class: 'folder-list' }, el('div', { class: 'small muted' }, 'Looking…')),
+      this.downloadsInfo = el('div', { class: 'small' }),
+      el('div', { class: 'row wrap' },
+        el('button', { class: 'btn small', onclick: () => this.addFiles(), title: 'Font files (.ttf, .otf) or the zips they came in' }, 'Add font files'),
+        el('button', { class: 'btn small ghost', onclick: () => window.gw.fonts.openDownloads() }, 'Open that folder')),
+      el('div', { class: 'small muted' }, 'Your own folders (searched without installing anything):'),
+      this.folderList,
+      el('div', { class: 'row' }, el('button', { class: 'btn small', onclick: () => this.addFolder() }, 'Add a folder'))));
     window.gw.online.onEvent((m) => this.onlineShow(m));
     window.gw.online.status().then((m) => this.onlineShow(m));
     this.refreshFolders();
+    this.refreshPlaces();
+    window.gw.fonts.onEvent((m) => { if (m.type === 'ready') this.refreshPlaces(); });
+    window.gw.fonts.onAdded((m) => this.fontsAdded(m));
     this.resultsBox.appendChild(el('div', { class: 'muted small' }, 'Results show up here.'));
   }
 
@@ -66,7 +75,7 @@ export class IdentifyView {
     if (!this.app.fontsReady) { toast('The font list is still being built. It only takes a moment.'); return; }
     const q = this.ws.queries().map(({ sig, w, h, stroke, ch, crop }) => ({ sig, w, h, stroke, ch: ch || null, crop }));
     if (!q.length) return;
-    const sources = ['bundled', this.useInstalled.checked && 'installed', this.useFolders.checked && 'folder', this.useOnline.checked && 'online'].filter(Boolean);
+    const sources = ['bundled', this.useInstalled.checked && 'installed', this.useFolders.checked && 'folder', this.useFolders.checked && 'downloaded', this.useOnline.checked && 'online'].filter(Boolean);
     const t0 = performance.now();
     this.results = await window.gw.fonts.rank(q, { sources, limit: 25 });
     this.lastMs = performance.now() - t0;
@@ -102,10 +111,34 @@ export class IdentifyView {
     box.appendChild(el('div', { class: 'muted small' }, `Compared against ${this.app.fontCount} fonts in ${(this.lastMs / 1000).toFixed(1)} s. The percentage is a rough likeness score, not a certainty.`));
   }
 
-  lookup(make) {
-    const q = this.lookupInput.value.trim();
-    if (!q) { toast('Type a font name or a few words to look for.'); return; }
-    window.gw.openWeb(make(encodeURIComponent(q)));
+  lookup(siteId) {
+    window.gw.openFontSite(siteId, this.lookupInput.value.trim());
+  }
+
+  async refreshPlaces() {
+    const pl = await window.gw.fonts.places();
+    if (!pl) return;
+    this.placesList.innerHTML = '';
+    for (const d of pl.system.filter((x) => x.exists)) {
+      this.placesList.appendChild(el('div', { class: 'folder-item' }, el('span', { class: 'mono small', title: d.dir }, d.dir), el('span', { class: 'small muted' }, `${d.files} font file${d.files === 1 ? '' : 's'}`)));
+    }
+    if (!pl.system.some((x) => x.exists)) this.placesList.appendChild(el('div', { class: 'small muted' }, 'No system font folders were found.'));
+    this.downloadsInfo.textContent = pl.downloads.files
+      ? `Fonts you downloaded through Glyphwave: ${pl.downloads.files} file${pl.downloads.files === 1 ? '' : 's'}.`
+      : 'Fonts you download through Glyphwave are kept in its own folder. None yet.';
+  }
+
+  async addFiles() {
+    const r = await window.gw.fonts.addFiles();
+    if (!r) return;
+    if (r.errors.length) toast("Couldn't open " + r.errors.join('; '));
+    else if (!r.fonts.length) toast('No font files were found in what you picked.');
+  }
+
+  async fontsAdded(m) {
+    toast(`Added ${m.fonts.length === 1 ? m.fonts[0] : m.fonts.length + ' fonts'} from ${m.name}.` + (this.results ? ' Running the search again.' : ''));
+    this.refreshPlaces();
+    if (this.results && this.ws.glyphs.length) await this.find();
   }
 
   onlineShow(m) {
@@ -171,6 +204,7 @@ function sourceText(r) {
   if (r.source === 'bundled') return 'free font in Glyphwave';
   if (r.source === 'installed') return 'installed on this computer';
   if (r.source === 'folder') return 'in your font folder';
+  if (r.source === 'downloaded') return 'downloaded through Glyphwave';
   if (r.source === 'online') {
     const o = r.online || {};
     const where = o.type === 'google' ? 'Google Fonts' : 'open-source font';

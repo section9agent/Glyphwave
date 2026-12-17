@@ -59,7 +59,7 @@ class App {
   libraryInfo() {
     const rebuild = async () => { this.fontsReady = false; this.status.className = 'lib-status busy'; await window.gw.fonts.rebuild(); };
     modal('Font library', el('div', {},
-      el('p', {}, `Glyphwave compares your letters with ${this.fontCount || 'its'} fonts: the free fonts that come with it, the fonts installed on this computer, your font folders, and the online library if you downloaded it.`),
+      el('p', {}, `Glyphwave compares your letters with ${this.fontCount || 'its'} fonts: the free fonts that come with it, the fonts installed on this computer, your font folders, fonts you downloaded through Glyphwave, and the online library if you downloaded it. The system font folders are found by themselves, with nothing to set up.`),
       el('p', { class: 'muted' }, 'Installed fonts are read once and remembered. If you install new fonts, rescan so Glyphwave knows about them.')),
     [{ label: 'Rescan fonts', primary: true, onclick: rebuild }, { label: 'Close' }]);
   }

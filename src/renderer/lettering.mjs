@@ -2,6 +2,7 @@
 import { LetterWorkspace, slider } from './workspace.mjs';
 import { el, toast, busy, canvasToPngBytes, loadImageFromData } from './ui.mjs';
 import { sheetMetrics, layoutText, DEFAULT_SHEET_ORDER } from '../core/lettering.mjs';
+import { prepareGlyph, renderGlyph } from '../core/smooth.mjs';
 
 export class LetteringView {
   constructor(root, app) {
@@ -110,7 +111,9 @@ export class LetteringView {
     this.glowOn = el('input', { type: 'checkbox', onchange: () => this.render() });
     this.glow = el('input', { type: 'color', value: '#ff4fd8', oninput: () => this.render() });
     this.glowSize = 12;
-    this.exportScale = el('select', {}, el('option', { value: '1' }, 'Actual size'), el('option', { value: '2' }, '2× bigger'), el('option', { value: '0.5' }, 'Half size'));
+    this.smoothOn = el('input', { type: 'checkbox', checked: localStorage.getItem('gw.smoothEdges') !== '0',
+      onchange: () => { localStorage.setItem('gw.smoothEdges', this.smoothOn.checked ? '1' : '0'); this.render(); } });
+    this.exportScale = el('select', {}, el('option', { value: '1' }, 'Actual size'), el('option', { value: '2' }, '2× bigger'), el('option', { value: '4' }, '4× bigger'), el('option', { value: '8' }, '8× bigger'), el('option', { value: '0.5' }, 'Half size'));
     this.bg = el('select', { onchange: () => { this.previewWrap.dataset.bg = this.bg.value; } },
       el('option', { value: 'checker' }, 'Checkerboard'), el('option', { value: 'dark' }, 'Dark'), el('option', { value: 'light' }, 'Light'));
     this.canvas = el('canvas', { class: 'compose-canvas' });
@@ -121,13 +124,17 @@ export class LetteringView {
     saveBtn.addEventListener('click', busy(saveBtn, () => this.savePng()));
     const r = (k, label, min, max, step) => slider(label, min, max, step, this.opts[k], (v) => { this.opts[k] = v; }, () => {}, '');
     const controls = el('div', { class: 'compose-controls' },
-      r('scale', 'Size', 0.2, 3, 0.05), r('tracking', 'Letter spacing', -80, 120, 1), r('wordSpace', 'Word spacing', 0.1, 1.5, 0.01), r('lineHeight', 'Line height', 0.8, 3, 0.05),
+      r('scale', 'Size', 0.2, 5, 0.05), r('tracking', 'Letter spacing', -80, 120, 1), r('wordSpace', 'Word spacing', 0.1, 1.5, 0.01), r('lineHeight', 'Line height', 0.8, 3, 0.05),
       el('label', {}, 'Align ', this.align),
+      el('label', { class: 'check', title: 'Redraws the edges of your letters cleanly at any size, keeping their colours, outlines and glow' }, this.smoothOn, 'Smooth edges when scaling'),
       el('label', { class: 'check' }, this.caseFallback, 'Use the other case when a letter is missing'),
       el('label', { class: 'check' }, this.tintOn, 'Recolour', this.tint),
       el('label', { class: 'check' }, this.glowOn, 'Neon glow', this.glow),
       el('label', {}, 'Preview on ', this.bg));
-    controls.querySelectorAll('input[type=range]').forEach((n) => n.addEventListener('input', () => this.render()));
+    controls.querySelectorAll('input[type=range]').forEach((n) => {
+      n.addEventListener('input', () => this.render(true));
+      n.addEventListener('change', () => this.render());
+    });
     this.composerPane.append(
       el('div', { class: 'compose-head' }, this.title,
         el('div', { class: 'row' },
@@ -141,6 +148,7 @@ export class LetteringView {
     const images = {};
     await Promise.all(Object.entries(s.glyphs).map(async ([ch, g]) => { images[ch] = await loadImageFromData(g.png); }));
     this.current = { ...s, images };
+    this.preps = {}; this.glyphCache = new Map();
     this.title.textContent = s.name;
     this.editorPane.classList.remove('active');
     this.composerPane.classList.add('active');
@@ -153,8 +161,35 @@ export class LetteringView {
     return layoutText(s, this.text.value, { ...this.opts, scale, align: this.align.value, fallbackCase: this.caseFallback.checked, padding: Math.round(s.capHeight * scale * (this.glowOn.checked ? 0.6 : 0.25)) });
   }
 
+  // A letter prepared for smooth scaling (worked out once per letter, on first use).
+  prep(ch) {
+    if (!this.preps[ch]) {
+      const img = this.current.images[ch];
+      const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
+      const id = c.getImageData(0, 0, cv.width, cv.height);
+      this.preps[ch] = prepareGlyph({ data: id.data, width: id.width, height: id.height });
+    }
+    return this.preps[ch];
+  }
+
+  // The letter drawn smoothly at an exact pixel size, kept for reuse.
+  smoothGlyph(ch, w, h) {
+    const key = ch + '|' + w + 'x' + h;
+    let cv = this.glyphCache.get(key);
+    if (!cv) {
+      const g = renderGlyph(this.prep(ch), w, h);
+      cv = document.createElement('canvas'); cv.width = g.width; cv.height = g.height;
+      cv.getContext('2d').putImageData(new ImageData(g.data, g.width, g.height), 0, 0);
+      if (this.glyphCache.size > 300) this.glyphCache.delete(this.glyphCache.keys().next().value);
+      this.glyphCache.set(key, cv);
+    }
+    return cv;
+  }
+
   // Draw the text at a given scale onto a canvas, transparent background.
-  paint(canvas, scale) {
+  // fast: plain scaling (used while a slider is moving).
+  paint(canvas, scale, fast = false) {
     const s = this.current;
     const lay = this.layout(scale);
     canvas.width = lay.width; canvas.height = lay.height;
@@ -163,7 +198,14 @@ export class LetteringView {
     const layer = document.createElement('canvas'); layer.width = lay.width; layer.height = lay.height;
     const lc = layer.getContext('2d');
     lc.imageSmoothingQuality = 'high';
-    for (const it of lay.items) { const img = s.images[it.ch]; if (img) lc.drawImage(img, it.x, it.y, it.w, it.h); }
+    const smooth = this.smoothOn.checked && !fast;
+    for (const it of lay.items) {
+      const img = s.images[it.ch]; if (!img) continue;
+      if (smooth) {
+        const w = Math.max(1, Math.round(it.w)), h = Math.max(1, Math.round(it.h));
+        lc.drawImage(this.smoothGlyph(it.ch, w, h), Math.round(it.x), Math.round(it.y));
+      } else lc.drawImage(img, it.x, it.y, it.w, it.h);
+    }
     if (this.tintOn.checked) { lc.globalCompositeOperation = 'source-in'; lc.fillStyle = this.tint.value; lc.fillRect(0, 0, lay.width, lay.height); lc.globalCompositeOperation = 'source-over'; }
     if (this.glowOn.checked) {
       c.save(); c.shadowColor = this.glow.value; c.shadowBlur = this.glowSize * scale * (s.capHeight / 60);
@@ -173,18 +215,27 @@ export class LetteringView {
     return lay;
   }
 
-  render() {
+  render(fast = false) {
     if (!this.current) return;
-    const lay = this.paint(this.canvas, this.opts.scale);
+    clearTimeout(this._smoothTimer);
+    // while a slider moves, draw quickly, then draw smoothly once it stops
+    if (fast && this.smoothOn.checked) this._smoothTimer = setTimeout(() => this.render(), 180);
+    const lay = this.paint(this.canvas, this.opts.scale, fast);
     const missing = [...new Set([...this.text.value].filter((ch) => !/\s/.test(ch) && !this.current.glyphs[ch] && !(this.caseFallback.checked && (this.current.glyphs[ch.toLowerCase()] || this.current.glyphs[ch.toUpperCase()]))))];
     this.info.textContent = `${lay.width} × ${lay.height} px` + (missing.length ? ` · not in this set: ${missing.join(' ')}` : '');
   }
 
   async savePng() {
     if (!this.current) return;
-    const scale = this.opts.scale * +this.exportScale.value;
+    let scale = this.opts.scale * +this.exportScale.value;
+    // pictures bigger than about 16,000 pixels on a side can't be made, so cap the size
+    const probe = this.layout(scale);
+    const big = Math.max(probe.width, probe.height);
+    if (big > 16000) { scale *= 16000 / big; toast('That would be too big to save, so it was made as large as possible.'); }
+    await new Promise((r) => setTimeout(r, 30)); // let the button show it's working
     const cv = document.createElement('canvas');
-    this.paint(cv, scale);
+    const keep = this.glyphCache; this.glyphCache = new Map(); // big letters aren't kept after saving
+    try { this.paint(cv, scale); } finally { this.glyphCache = keep; }
     const bytes = await canvasToPngBytes(cv);
     const name = (this.text.value.split('\n')[0] || 'glyphwave').replace(/[^A-Za-z0-9 _-]+/g, '').trim().slice(0, 40) || 'glyphwave';
     const p = await window.gw.save({ defaultName: name + '.png', filters: [{ name: 'PNG image', extensions: ['png'] }], data: bytes });

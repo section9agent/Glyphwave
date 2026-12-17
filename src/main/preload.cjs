@@ -15,6 +15,10 @@ contextBridge.exposeInMainWorld('gw', {
     folders: () => ipcRenderer.invoke('fonts:folders'),
     addFolder: () => ipcRenderer.invoke('fonts:addFolder'),
     removeFolder: (dir) => ipcRenderer.invoke('fonts:removeFolder', dir),
+    places: () => ipcRenderer.invoke('fonts:places'),
+    addFiles: () => ipcRenderer.invoke('fonts:addFiles'),
+    openDownloads: () => ipcRenderer.invoke('fonts:openDownloads'),
+    onAdded: (fn) => ipcRenderer.on('fonts:added', (_e, m) => fn(m)),
     onEvent: (fn) => ipcRenderer.on('fonts:event', (_e, m) => fn(m)),
   },
   online: {
@@ -25,6 +29,7 @@ contextBridge.exposeInMainWorld('gw', {
     onEvent: (fn) => ipcRenderer.on('online:event', (_e, m) => fn(m)),
   },
   openWeb: (url) => ipcRenderer.invoke('shell:openWeb', url),
+  openFontSite: (site, query) => ipcRenderer.invoke('sites:open', site, query),
   openImage: () => ipcRenderer.invoke('dialog:openImage'),
   readImage: (p) => ipcRenderer.invoke('file:readImage', p),
   pathForFile: (file) => (webUtils && webUtils.getPathForFile ? webUtils.getPathForFile(file) : file.path),

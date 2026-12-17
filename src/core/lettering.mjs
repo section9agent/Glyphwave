@@ -60,17 +60,68 @@ export function removeBackground(rgba, w, h, { color = null, tolerance = 40, sof
       if (x > 0) seed(p - 1); if (x < w - 1) seed(p + 1); if (y > 0) seed(p - w); if (y < h - 1) seed(p + w);
     }
   }
+  const alpha = edgeAlpha(rgba, w, h, bg, alphaOf, tolerance + softness, keepMask);
   for (let i = 0, p = 0; p < w * h; i += 4, p++) {
-    const a = keepMask && keepMask[p] ? 1 : alphaOf[p];
+    const a = alpha[p];
     const srcA = rgba[i + 3] / 255;
-    const A = a * srcA;
-    out[i + 3] = Math.round(A * 255);
+    out[i + 3] = Math.round(a * srcA * 255);
     if (a > 0 && a < 1) {
       // un-mix the background colour from semi-transparent edge pixels
       for (let c = 0; c < 3; c++) out[i + c] = Math.max(0, Math.min(255, (rgba[i + c] - (1 - a) * bg[c]) / a));
     }
   }
   return { data: out, bg };
+}
+
+// Work out how see-through each edge pixel really is. A pixel on the edge of a dark outline is a
+// mix of the outline colour and the background, so it is matched against the solid colours
+// close to it: if it sits on the line between one of them and the background, its alpha is how
+// far along that line it is. This stops pale rims (left-over background) around dark letters.
+function edgeAlpha(rgba, w, h, bg, alphaOf, solidD, keepMask) {
+  const n = w * h, R = 2;
+  const alpha = new Float32Array(n);
+  const removed = new Uint8Array(n);
+  for (let p = 0; p < n; p++) {
+    alpha[p] = keepMask && keepMask[p] ? 1 : alphaOf[p];
+    removed[p] = keepMask ? (keepMask[p] ? 0 : 1) : (alphaOf[p] < 1 ? 1 : 0);
+  }
+  // pixels near removed background
+  const near = new Uint8Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!removed[y * w + x]) continue;
+    for (let dy = -R; dy <= R; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+      for (let dx = -R; dx <= R; dx++) { const xx = x + dx; if (xx >= 0 && xx < w) near[yy * w + xx] = 1; } }
+  }
+  const b0 = bg[0], b1 = bg[1], b2 = bg[2];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x;
+    if (!near[p] || alphaOf[p] <= 0) continue;
+    if (keepMask && keepMask[p] && alphaOf[p] < 1 && !removedNeighbour(removed, w, h, x, y)) continue;
+    const i = p * 4;
+    const c0 = rgba[i] - b0, c1 = rgba[i + 1] - b1, c2 = rgba[i + 2] - b2;
+    let best = -1, bestLen = 0;
+    for (let dy = -R; dy <= R; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+      for (let dx = -R; dx <= R; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue;
+        const q = yy * w + xx, j = q * 4;
+        const f0 = rgba[j] - b0, f1 = rgba[j + 1] - b1, f2 = rgba[j + 2] - b2;
+        const len2 = f0 * f0 + f1 * f1 + f2 * f2;
+        if (len2 < solidD * solidD || len2 <= bestLen) continue;
+        const t = (c0 * f0 + c1 * f1 + c2 * f2) / len2;
+        if (t < 0 || t > 1.04) continue;
+        const r0 = c0 - t * f0, r1 = c1 - t * f1, r2 = c2 - t * f2;
+        const res = Math.sqrt(r0 * r0 + r1 * r1 + r2 * r2);
+        if (res > Math.max(14, 0.12 * Math.sqrt(len2) * t + 8)) continue;
+        best = Math.min(1, t); bestLen = len2;
+      } }
+    if (best >= 0) alpha[p] = keepMask && keepMask[p] && !removedNeighbour(removed, w, h, x, y) ? 1 : best;
+  }
+  return alpha;
+}
+
+function removedNeighbour(removed, w, h, x, y) {
+  for (let dy = -2; dy <= 2; dy++) { const yy = y + dy; if (yy < 0 || yy >= h) continue;
+    for (let dx = -2; dx <= 2; dx++) { const xx = x + dx; if (xx >= 0 && xx < w && removed[yy * w + xx]) return true; } }
+  return false;
 }
 
 // Find letter boxes on a sheet that already has transparency.
@@ -109,14 +160,14 @@ export function findGridSheet(orig, cut, w, h, { alphaThreshold = 0.35 } = {}) {
   const lum = luminance(orig, w, h);
   const grid = findGrid(lum);
   if (!grid) return null;
-  const { ink } = inkFromLuminance(lum, {});
+  const { ink, darkText } = inkFromLuminance(lum, {});
   const mask = new Uint8Array(w * h);
   for (let p = 0; p < w * h; p++) {
     if (grid.lineMask[p]) cut[p * 4 + 3] = 0;
     mask[p] = cut[p * 4 + 3] / 255 >= alphaThreshold ? 1 : 0;
   }
   const r = glyphsFromGrid(grid, mask, ink.data);
-  return { grid, ...r };
+  return { grid, lum, darkText, ...r };
 }
 
 // Cut one glyph out of the sheet as its own RGBA image (only pixels inside its box / cell).

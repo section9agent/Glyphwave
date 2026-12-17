@@ -6,7 +6,7 @@ import v8 from 'node:v8';
 import { parseFontBuffer, buildEntry, ttcFaceCount } from '../core/fontIndex.mjs';
 import { rankFonts, guessChars } from '../core/identify.mjs';
 
-const { cacheFile, bundledDir, systemDirs, onlineDir, settingsFile } = workerData;
+const { cacheFile, bundledDir, systemDirs, onlineDir, downloadDir, settingsFile } = workerData;
 const CACHE_VERSION = 3;
 let entries = [];
 let ready = false;
@@ -44,7 +44,14 @@ async function buildIndex(force = false) {
   const cache = force ? { version: CACHE_VERSION, files: {} } : loadCache();
   const files = [];
   const b = []; walk(bundledDir, b); for (const f of b) files.push({ file: f, source: 'bundled' });
-  const s = []; for (const d of systemDirs) walk(d, s); for (const f of s) files.push({ file: f, source: 'installed' });
+  const sysPlaces = [];
+  for (const d of systemDirs) {
+    const s = []; walk(d, s);
+    let exists = false; try { exists = fs.statSync(d).isDirectory(); } catch { /* not there */ }
+    sysPlaces.push({ dir: d, exists, files: s.length });
+    for (const f of s) files.push({ file: f, source: 'installed' });
+  }
+  const dl = []; if (downloadDir) walk(downloadDir, dl); for (const f of dl) files.push({ file: f, source: 'downloaded' });
   let folders = [];
   try { folders = JSON.parse(fs.readFileSync(settingsFile, 'utf8')).folders || []; } catch { /* none */ }
   const u = []; for (const d of folders) walk(d, u); for (const f of u) files.push({ file: f, source: 'folder' });
@@ -87,7 +94,8 @@ async function buildIndex(force = false) {
   entries.forEach((e, i) => { e.id = i; e.online = e.source === 'online' ? meta[path.basename(e.file)] || null : null; });
   if (added || force || Object.keys(next).length !== Object.keys(cache.files).length) saveCache(next);
   ready = true;
-  send('ready', { count: entries.length, bundled: entries.filter((e) => e.source === 'bundled').length, online: entries.filter((e) => e.source === 'online').length, folder: entries.filter((e) => e.source === 'folder').length });
+  const places = { system: sysPlaces, downloads: { dir: downloadDir, files: dl.length, fonts: entries.filter((e) => e.source === 'downloaded').length }, installed: entries.filter((e) => e.source === 'installed').length };
+  send('ready', { places, count: entries.length, bundled: entries.filter((e) => e.source === 'bundled').length, online: entries.filter((e) => e.source === 'online').length, folder: entries.filter((e) => e.source === 'folder').length });
 }
 
 function summary(e) {

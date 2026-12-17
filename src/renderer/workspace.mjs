@@ -7,11 +7,15 @@ import { removeBackground, findSheetGlyphs, findGridSheet, cutGlyph, guessBackgr
 import { orderByGrid } from '../core/grid.mjs';
 import { connectedComponents } from '../core/components.mjs';
 import { makeGray } from '../core/raster.mjs';
+import { loadTemplates, readSheetLabels } from '../core/labelocr.mjs';
 import { el, toast, loadImageFromData, fileDropTarget } from './ui.mjs';
 
 export class LetterWorkspace {
   constructor(host, { mode = 'ink', textLabel = 'Text in the picture', textPlaceholder = 'Type exactly what the picture says', defaultText = '' } = {}) {
     this.mode = mode;
+    this.defaultText = defaultText;
+    this.textFromLabels = null;
+    this.readLabels = localStorage.getItem('gw.readLabels') !== '0';
     this.glyphs = [];
     this.det = null;
     this.onChange = null;
@@ -61,6 +65,9 @@ export class LetterWorkspace {
       mode === 'alpha' ? (this.gridRow = el('div', { class: 'row', style: 'display:none' },
         el('label', {}, 'Rows', this.rowsIn = el('input', { type: 'number', min: 1, max: 30, value: 5, class: 'num', onchange: () => this.detect() })),
         el('label', {}, 'Columns', this.colsIn = el('input', { type: 'number', min: 1, max: 40, value: 13, class: 'num', onchange: () => this.detect() })))) : null,
+      el('label', { class: 'check', title: 'On a character map that prints the name or number of each letter in its cell, read those and name the letters for you' },
+        this.readLabelsBox = el('input', { type: 'checkbox', checked: this.readLabels, onchange: () => { this.readLabels = this.readLabelsBox.checked; localStorage.setItem('gw.readLabels', this.readLabels ? '1' : '0'); this.detect(); } }),
+        ' Read the labels on a grid sheet'),
       el('div', { class: 'row' }, el('button', { class: 'btn primary wide', onclick: () => this.detect() }, 'Find letters')),
       el('h3', {}, mode === 'alpha' ? '3 · Name the letters' : '2 · Tell me the letters'),
       el('label', { class: 'block' }, textLabel, this.textInput),
@@ -155,7 +162,7 @@ export class LetterWorkspace {
       for (let p = 0; p < ink.data.length; p++) ink.data[p] = data[p * 4 + 3] / 255;
       if (sheet) {
         this.grid = sheet.grid;
-        this.det = { width: id.width, height: id.height, mask: sheet.mask, labels: sheet.labels, ink, grid: sheet.grid };
+        this.det = { width: id.width, height: id.height, mask: sheet.mask, labels: sheet.labels, ink, grid: sheet.grid, lum: sheet.lum, darkText: sheet.darkText, labelMask: sheet.labelMask };
         this.glyphs = sheet.glyphs.map((g) => ({ ...g, ch: null }));
       } else {
         // a det-like record so merge/split tools work on alpha too
@@ -172,8 +179,43 @@ export class LetterWorkspace {
     }
     this.lastDetectMs = performance.now() - t0;
     this.selected.clear();
+    if (this._labelMode()) { this._changed(); this._readSheetLabels(this.det); return; }
     if (this.textInput.value.trim()) this.applyText(true); else this._changed();
   }
+
+  // Read printed labels when there is a grid, the option is on and you haven't typed your own text.
+  _labelMode() {
+    if (!this.readLabels || !this.grid || !this.det || !this.det.lum || this.glyphs.length < 2) return false;
+    const t = this.textInput.value.trim();
+    return !t || t === this.defaultText || t === this.textFromLabels;
+  }
+
+  async _readSheetLabels(det) {
+    let tpl;
+    try { tpl = await loadTemplates(); } catch { this._labelFallback(); return; }
+    if (det !== this.det) return;
+    const closeReading = toast('Reading the labels on the sheet…', 20000);
+    await new Promise((r) => setTimeout(r, 40)); // let the message show before the work starts
+    if (det !== this.det) { closeReading(); return; }
+    this.glyphs.forEach((g) => { g.ch = null; g.guessed = false; g.fromLabel = false; });
+    let r;
+    try { r = readSheetLabels({ ...det, glyphs: this.glyphs }, tpl); } finally { closeReading(); }
+    if (r.named < Math.max(2, this.glyphs.length * 0.5)) {
+      this.glyphs.forEach((g) => { g.ch = null; g.fromLabel = false; });
+      this._labelFallback();
+      return;
+    }
+    this.glyphs.forEach((g) => { if (g.fromLabel && g.labelConf < 1) g.guessed = true; });
+    const names = this.glyphs.map((g) => g.ch);
+    if (names.every((c) => c && [...c].length === 1)) { this.textFromLabels = names.join(''); this.textInput.value = this.textFromLabels; }
+    this._changed();
+    const left = r.total - r.named;
+    toast(`Read the labels on the sheet and named ${r.named} of ${r.total} letters.`
+      + (r.unsure ? ` ${r.unsure} ${r.unsure === 1 ? 'name is' : 'names are'} in yellow, so give ${r.unsure === 1 ? 'it' : 'them'} a quick check.` : '')
+      + (left ? ` ${left} still need a name.` : ''));
+  }
+
+  _labelFallback() { if (this.textInput.value.trim()) this.applyText(true); else this._changed(); }
 
   applyText(quiet = false) {
     const text = this.textInput.value;

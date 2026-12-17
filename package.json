@@ -1,6 +1,6 @@
 {
   "name": "glyphwave",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Glyphwave: identify fonts from pictures, make your own font files, and write with your own drawn letters.",
   "main": "src/main/main.mjs",
   "scripts": {

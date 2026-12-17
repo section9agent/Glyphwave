@@ -128,13 +128,14 @@ export function glyphsFromGrid(grid, mask, strength) {
   }
   const ref = median(mains) || 1;
   const glyphs = [];
+  const dropped = [];
   for (const [cell, cs] of byCell) {
     const hasCentral = cs.some((c) => !corner(c, cell));
     const bigArea = Math.max(...cs.map((c) => c.area));
     const keep = cs.filter((c) => {
       const lighter = c.strength < ref * 0.72;
-      if (corner(c, cell) && (lighter || hasCentral)) return false;
-      if (lighter && c.area < bigArea * 0.15) return false;
+      if (corner(c, cell) && (lighter || hasCentral)) { dropped.push(c.id); return false; }
+      if (lighter && c.area < bigArea * 0.15) { dropped.push(c.id); return false; }
       return true;
     });
     if (!keep.length) continue;
@@ -149,7 +150,12 @@ export function glyphsFromGrid(grid, mask, strength) {
     glyphs.push(g);
   }
   glyphs.sort((a, b) => a.row - b.row || a.col - b.col);
-  return { labels, comps, glyphs, mask: m };
+  // the printed labels that were left out (used to read the letter names)
+  const isDropped = new Uint8Array(comps.length);
+  for (const id of dropped) isDropped[id] = 1;
+  const labelMask = new Uint8Array(W * H);
+  for (let i = 0; i < labels.length; i++) if (labels[i] >= 0 && isDropped[labels[i]]) labelMask[i] = 1;
+  return { labels, comps, glyphs, mask: m, labelMask };
 }
 
 // Put glyphs in reading order using the grid: row by row, then left to right.

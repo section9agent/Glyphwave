@@ -23,7 +23,10 @@ export function toast(msg, ms = 3800) {
   if (!toastBox) { toastBox = el('div', { class: 'toasts' }); document.body.appendChild(toastBox); }
   const t = el('div', { class: 'toast' }, msg);
   toastBox.appendChild(t);
-  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, ms);
+  let gone = false;
+  const close = () => { if (gone) return; gone = true; t.classList.add('out'); setTimeout(() => t.remove(), 400); };
+  setTimeout(close, ms);
+  return close;
 }
 
 export function loadImageFromData(url) {

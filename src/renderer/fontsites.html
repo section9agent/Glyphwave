@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' gw:; style-src 'self' 'unsafe-inline' gw:; script-src 'self' gw:">
+<title>Free font sites</title>
+<style>
+  html, body { margin: 0; height: 100%; background: linear-gradient(90deg, #0b0920, #11143a 60%, #0b0920); color: #dff6ff; font: 13px system-ui, sans-serif; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 10px; border-bottom: 1px solid #2b6cff55; box-sizing: border-box; }
+  button { background: #141a48; color: #bfe9ff; border: 1px solid #2f63ff66; border-radius: 6px; padding: 5px 9px; cursor: pointer; font: inherit; white-space: nowrap; }
+  button:hover { border-color: #38e1ff; color: #fff; }
+  button.on { background: #1e3dff; border-color: #38e1ff; color: #fff; box-shadow: 0 0 10px #38e1ff66; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  input { background: #070618; color: #e8fbff; border: 1px solid #2f63ff88; border-radius: 6px; padding: 6px 8px; width: 170px; font: inherit; }
+  .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .url { color: #7fa7d9; font: 11px ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msg { color: #ffd35c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sites { display: flex; gap: 4px; }
+</style></head>
+<body>
+<div class="bar">
+  <button id="back" title="Back">◀</button><button id="fwd" title="Forward">▶</button><button id="reload" title="Reload">⟳</button>
+  <input id="q" placeholder="Font name to search for">
+  <div class="sites" id="sites"></div>
+  <div class="grow"><div class="msg" id="msg">Download a font here and Glyphwave adds it to the search.</div><div class="url" id="url"></div></div>
+  <button id="folder" title="Open the folder where downloaded fonts are kept">Downloaded fonts</button>
+</div>
+<script src="fontsites.js"></script>
+</body></html>

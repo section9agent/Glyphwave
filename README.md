@@ -6,11 +6,15 @@ A desktop app for Windows, Mac and Linux with three tools:
 - **Font Maker**: open a picture of lettering, name the letters, and Glyphwave traces them into a real font. Letters you didn't draw are borrowed from a similar font and adjusted to match your height, width, thickness and slant. Saves `.otf` and `.ttf`.
 - **Lettering**: open a picture of a drawn alphabet, remove the background, cut it into letters and save it as a letter set. Then type any text, preview it, and save a transparent PNG.
 
-Letter finding also understands character-map sheets with ruled cells (one letter per cell, small printed labels ignored), and every letter box can be moved, resized, drawn, merged, split or removed by hand.
+Letter finding also understands character-map sheets with ruled cells. When the cells have small printed labels (the letter, its character code, or both), Glyphwave reads them and names each letter for you; names it isn't sure about are shown in yellow. Every letter box can be moved, resized, drawn, merged, split or removed by hand.
 
-Identify searches the fonts that come with Glyphwave, the fonts installed on the computer, any font folders you add (for example fonts downloaded from DaFont), and an optional online library of about 1,900 free open-licence fonts (Google Fonts and others, listed by [Fontsource](https://fontsource.org)) that it downloads once on request. It can also open a search for a font name on DaFont, FontSpace, 1001 Fonts, Font Squirrel and Google Fonts in your browser.
+In Lettering, letters are redrawn smoothly at any size: edges stay crisp and anti-aliased while colours, outlines, shadows, gradients, textures and glows are kept. Exports go up to 8× the drawn size.
 
-Everything runs on your computer and nothing is uploaded. The internet is only used when you download the online library or open a font site.
+Identify searches the fonts that come with Glyphwave, the fonts installed on the computer (the system font folders are found automatically on Windows, Mac and Linux, with no setup), any font folders you add, and an optional online library of about 1,900 free open-licence fonts (Google Fonts and others, listed by [Fontsource](https://fontsource.org)) that it downloads once on request.
+
+DaFont and FontSpace don't allow apps to search them automatically, so Glyphwave opens them, with Google Fonts, 1001 Fonts and Font Squirrel, in a window of its own. You search and download there as usual; any font you download (zip, TTF, OTF) is added to Glyphwave's search straight away and the search runs again. Only the font sites can be opened in that window.
+
+Everything runs on your computer and nothing is uploaded. The internet is only used when you download the online library or open the font sites window.
 
 ## Running from source
 
@@ -32,6 +36,7 @@ Pushing to `main` on GitHub runs `.github/workflows/build.yml`, which builds all
 ## How it works
 
 - `src/core/` holds the image and font logic in plain JavaScript (no native modules): finding letters (`grid.mjs` handles ruled character-map sheets), comparing letter shapes, tracing outlines into curves, building font files, and background removal.
+- `src/core/smooth.mjs` redraws lettering at a new size, and `labelocr.mjs` reads the printed labels on grid sheets.
 - `src/main/` is the Electron main process. A background worker reads the fonts that come with the app, the fonts installed on the computer, your font folders and the downloaded online library, and remembers what it learned so later starts are quick.
 - `src/renderer/` is the window.
 - `test/` has scripts that make synthetic test pictures from known fonts and measure how well each part works.
