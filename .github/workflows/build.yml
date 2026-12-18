@@ -1,10 +1,9 @@
 name: Build Glyphwave
 
 # Builds Windows, Mac and Linux versions and puts them on a draft release.
+# Runs only when started by hand (Actions tab > Build Glyphwave > Run workflow),
+# not on every push.
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
   workflow_dispatch:
 
 permissions:

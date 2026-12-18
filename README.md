@@ -25,13 +25,17 @@ npm start
 
 ## Building
 
+On Windows, double-click `build-windows.bat`. On Linux (including a Steam Deck in Desktop Mode), run `./build-linux.sh`. Both need [Node.js](https://nodejs.org) 20 or newer, and put the finished builds in the `dist` folder.
+
+Or by hand:
+
 ```
 npm run dist:linux   # AppImage
 npm run dist:win     # Windows installer and portable zip (installer needs Windows or wine)
 npm run dist:mac     # Mac dmg and zip (needs a Mac)
 ```
 
-Pushing to `main` on GitHub runs `.github/workflows/build.yml`, which builds all three systems and puts them on a draft release.
+On GitHub, `.github/workflows/build.yml` builds all three systems and puts them on a draft release. It only runs when started by hand: Actions tab, Build Glyphwave, Run workflow.
 
 ## How it works
 
