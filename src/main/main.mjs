@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { setupFontSites, importFontFiles } from './fontsites.mjs';
+import { readLetterImages } from './letterimport.mjs';
 
 const require = createRequire(import.meta.url);
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -244,6 +245,18 @@ function setupIpc() {
     return readImage(r.filePaths[0]);
   });
   ipcMain.handle('file:readImage', (_e, p) => readImage(p));
+  ipcMain.handle('letters:import', async (_e, kind) => {
+    const r = await dialog.showOpenDialog(win, kind === 'folder'
+      ? { title: 'Pick the folder with your letter pictures', properties: ['openDirectory'] }
+      : { title: 'Pick the zip with your letter pictures', properties: ['openFile'], filters: [{ name: 'Zip files', extensions: ['zip'] }] });
+    if (r.canceled || !r.filePaths[0]) return null;
+    return readLetterImages(r.filePaths[0]);
+  });
+  ipcMain.handle('letters:importPath', (_e, p) => {
+    const st = fs.statSync(p);
+    if (!st.isDirectory() && !/\.zip$/i.test(p)) return null;
+    return readLetterImages(p);
+  });
   ipcMain.handle('dialog:save', async (_e, { defaultName, filters, data }) => {
     const r = await dialog.showSaveDialog(win, { defaultPath: defaultName, filters });
     if (r.canceled || !r.filePath) return null;

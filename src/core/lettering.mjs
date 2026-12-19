@@ -80,6 +80,7 @@ export function removeBackground(rgba, w, h, { color = null, tolerance = 40, sof
 function edgeAlpha(rgba, w, h, bg, alphaOf, solidD, keepMask) {
   const n = w * h, R = 2;
   const alpha = new Float32Array(n);
+  const matched = new Float32Array(n);
   const removed = new Uint8Array(n);
   for (let p = 0; p < n; p++) {
     alpha[p] = keepMask && keepMask[p] ? 1 : alphaOf[p];
@@ -113,9 +114,65 @@ function edgeAlpha(rgba, w, h, bg, alphaOf, solidD, keepMask) {
         if (res > Math.max(14, 0.12 * Math.sqrt(len2) * t + 8)) continue;
         best = Math.min(1, t); bestLen = len2;
       } }
-    if (best >= 0) alpha[p] = keepMask && keepMask[p] && !removedNeighbour(removed, w, h, x, y) ? 1 : best;
+    if (best >= 0) { alpha[p] = keepMask && keepMask[p] && !removedNeighbour(removed, w, h, x, y) ? 1 : best; matched[p] = bestLen; }
   }
+  wideGlow(rgba, w, h, bg, alphaOf, solidD, keepMask, removed, alpha, matched);
   return alpha;
+}
+
+// A soft glow can fade over many pixels, further than the close look above reaches. Those pixels
+// are matched against the main solid colours of the whole picture instead, so a glow drawn on a
+// dark background comes out as a see-through glow rather than a dark rim.
+function wideGlow(rgba, w, h, bg, alphaOf, solidD, keepMask, removed, alpha, matched) {
+  const n = w * h, REACH = 40;
+  // how far each pixel is from removed background (city-block, capped)
+  const dist = new Uint8Array(n).fill(255);
+  for (let p = 0; p < n; p++) if (removed[p]) dist[p] = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x; let d = dist[p];
+    if (x > 0 && dist[p - 1] + 1 < d) d = dist[p - 1] + 1;
+    if (y > 0 && dist[p - w] + 1 < d) d = dist[p - w] + 1;
+    dist[p] = d;
+  }
+  for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+    const p = y * w + x; let d = dist[p];
+    if (x < w - 1 && dist[p + 1] + 1 < d) d = dist[p + 1] + 1;
+    if (y < h - 1 && dist[p + w] + 1 < d) d = dist[p + w] + 1;
+    dist[p] = d;
+  }
+  // the picture's main solid colours
+  const buckets = new Map();
+  const b0 = bg[0], b1 = bg[1], b2 = bg[2];
+  for (let p = 0; p < n; p += 2) {
+    if (alphaOf[p] < 1) continue;
+    const i = p * 4, f0 = rgba[i] - b0, f1 = rgba[i + 1] - b1, f2 = rgba[i + 2] - b2;
+    if (f0 * f0 + f1 * f1 + f2 * f2 < solidD * solidD * 2.2) continue;
+    const k = ((rgba[i] >> 4) << 8) | ((rgba[i + 1] >> 4) << 4) | (rgba[i + 2] >> 4);
+    const e = buckets.get(k) || [0, 0, 0, 0];
+    e[0] += rgba[i]; e[1] += rgba[i + 1]; e[2] += rgba[i + 2]; e[3]++;
+    buckets.set(k, e);
+  }
+  const pal = [...buckets.values()].filter((e) => e[3] >= 8).sort((a, b) => b[3] - a[3]).slice(0, 12)
+    .map((e) => [e[0] / e[3] - b0, e[1] / e[3] - b1, e[2] / e[3] - b2]);
+  if (!pal.length) return;
+  for (let p = 0; p < n; p++) {
+    if (alphaOf[p] <= 0 || dist[p] > REACH) continue;
+    if (keepMask && keepMask[p] && dist[p] > 2) continue;
+    const i = p * 4, c0 = rgba[i] - b0, c1 = rgba[i + 1] - b1, c2 = rgba[i + 2] - b2;
+    // the strongest colour this pixel is a fade of (a closer match from the look above must be beaten clearly)
+    let best = -1, bestLen = matched[p] * 1.15;
+    for (const f of pal) {
+      const len2 = f[0] * f[0] + f[1] * f[1] + f[2] * f[2];
+      if (len2 <= bestLen) continue;
+      const t = (c0 * f[0] + c1 * f[1] + c2 * f[2]) / len2;
+      if (t <= 0 || t > 1.04) continue;
+      const r0 = c0 - t * f[0], r1 = c1 - t * f[1], r2 = c2 - t * f[2];
+      const res = Math.sqrt(r0 * r0 + r1 * r1 + r2 * r2);
+      if (res > Math.max(12, 0.1 * Math.sqrt(len2) * t + 6)) continue;
+      best = Math.min(1, t); bestLen = len2;
+    }
+    if (best >= 0) alpha[p] = best;
+  }
 }
 
 function removedNeighbour(removed, w, h, x, y) {

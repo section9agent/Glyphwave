@@ -38,13 +38,19 @@ export function loadImageFromData(url) {
   });
 }
 
-export function fileDropTarget(node, onImage) {
+export function fileDropTarget(node, onImage, onSet = null) {
   node.addEventListener('dragover', (e) => { e.preventDefault(); node.classList.add('drop'); });
   node.addEventListener('dragleave', () => node.classList.remove('drop'));
   node.addEventListener('drop', async (e) => {
     e.preventDefault(); node.classList.remove('drop');
     const f = [...(e.dataTransfer?.files || [])][0];
     if (!f) return;
+    const entry = e.dataTransfer.items?.[0]?.webkitGetAsEntry?.();
+    if (onSet && (/\.zip$/i.test(f.name) || entry?.isDirectory)) {
+      // a zip or folder of letter pictures
+      try { onSet(window.gw.pathForFile(f), f.name); } catch (err) { toast(err.message || String(err)); }
+      return;
+    }
     try {
       const p = window.gw.pathForFile(f);
       const r = p ? await window.gw.readImage(p) : null;

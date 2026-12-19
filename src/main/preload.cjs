@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld('gw', {
   openFontSite: (site, query) => ipcRenderer.invoke('sites:open', site, query),
   openImage: () => ipcRenderer.invoke('dialog:openImage'),
   readImage: (p) => ipcRenderer.invoke('file:readImage', p),
+  importLetters: (kind) => ipcRenderer.invoke('letters:import', kind),
+  importLettersFrom: (p) => ipcRenderer.invoke('letters:importPath', p),
   pathForFile: (file) => (webUtils && webUtils.getPathForFile ? webUtils.getPathForFile(file) : file.path),
   save: (opts) => ipcRenderer.invoke('dialog:save', opts),
   openFile: (opts) => ipcRenderer.invoke('dialog:openFile', opts),

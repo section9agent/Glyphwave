@@ -8,6 +8,8 @@ A desktop app for Windows, Mac and Linux with three tools:
 
 Letter finding also understands character-map sheets with ruled cells. When the cells have small printed labels (the letter, its character code, or both), Glyphwave reads them and names each letter for you; names it isn't sure about are shown in yellow. Every letter box can be moved, resized, drawn, merged, split or removed by hand.
 
+Font Maker and Lettering can also import a zip or a folder with one picture per letter (Import letters, or drop the zip or folder on the picture area). Each letter is named from its file name: `A.png`, `a.png`, `7.png`, `A_upper.png`, `a_lower.png`, `uppercase_B.png`, `0041.png`, `U+0021.png`, `exclamation.png`, `question_mark.png` and many more, and folders called `upper` and `lower` set the case. Names it isn't sure about are shown in yellow, and letters it can't name are left for you.
+
 In Lettering, letters are redrawn smoothly at any size: edges stay crisp and anti-aliased while colours, outlines, shadows, gradients, textures and glows are kept. Exports go up to 8× the drawn size.
 
 Identify searches the fonts that come with Glyphwave, the fonts installed on the computer (the system font folders are found automatically on Windows, Mac and Linux, with no setup), any font folders you add, and an optional online library of about 1,900 free open-licence fonts (Google Fonts and others, listed by [Fontsource](https://fontsource.org)) that it downloads once on request.

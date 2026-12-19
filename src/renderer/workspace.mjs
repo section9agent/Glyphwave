@@ -8,7 +8,9 @@ import { orderByGrid } from '../core/grid.mjs';
 import { connectedComponents } from '../core/components.mjs';
 import { makeGray } from '../core/raster.mjs';
 import { loadTemplates, readSheetLabels } from '../core/labelocr.mjs';
-import { el, toast, loadImageFromData, fileDropTarget } from './ui.mjs';
+import { lettersFromFileNames, markDuplicates } from '../core/letternames.mjs';
+import { composeLetterSheet } from '../core/lettersheet.mjs';
+import { el, toast, loadImageFromData, fileDropTarget, modal } from './ui.mjs';
 
 export class LetterWorkspace {
   constructor(host, { mode = 'ink', textLabel = 'Text in the picture', textPlaceholder = 'Type exactly what the picture says', defaultText = '' } = {}) {
@@ -24,16 +26,18 @@ export class LetterWorkspace {
     const toolbar = el('div', { class: 'ws-toolbar' },
       el('button', { class: 'btn primary', onclick: () => this.open() }, 'Open image'),
       el('button', { class: 'btn', onclick: () => this.paste(), title: 'Paste an image you copied' }, 'Paste'),
+      el('button', { class: 'btn', onclick: () => this.importMenu(), title: 'Bring in a zip or a folder with one picture per letter' }, 'Import letters'),
       el('button', { class: 'btn ghost', onclick: () => this.stage.fit() }, 'Fit'),
       el('label', { class: 'inline' }, 'Straighten',
-        this.angleInput = el('input', { type: 'range', min: -20, max: 20, step: 0.5, value: 0, oninput: () => { this.angleOut.textContent = this.angleInput.value + '°'; }, onchange: () => { this.stage.setAngle(+this.angleInput.value); } }),
+        this.angleInput = el('input', { type: 'range', min: -20, max: 20, step: 0.5, value: 0, oninput: () => { this.angleOut.textContent = this.angleInput.value + '°'; }, onchange: () => { this.importInfo = null; this.stage.setAngle(+this.angleInput.value); } }),
         this.angleOut = el('span', { class: 'mono small' }, '0°')),
       el('span', { class: 'hint' }, 'Drag a box around the letters · scroll to zoom · right-drag to move · double-click for the whole picture'),
     );
     const stageHost = el('div', { class: 'stage-host' });
     this.empty = el('div', { class: 'stage-empty' },
       el('div', { class: 'big' }, mode === 'alpha' ? 'Open a picture of your drawn alphabet' : 'Open a picture with some text in it'),
-      el('div', {}, 'or drop an image file here, or paste one with Ctrl+V'));
+      el('div', {}, 'or drop an image file here, or paste one with Ctrl+V'),
+      el('div', {}, 'Have one picture per letter? Drop the zip or folder here, or use Import letters.'));
     stageHost.appendChild(this.empty);
     this.strip = el('div', { class: 'strip' });
     this.stripInfo = el('div', { class: 'strip-info' }, 'No letters yet.');
@@ -44,7 +48,7 @@ export class LetterWorkspace {
     this.stage.onSplit = (x) => this._splitAt(x);
     this.stage.onBoxEdit = (i, box) => this._setBox(i, box);
     this.stage.onBoxDraw = (box) => this._addBox(box);
-    fileDropTarget(stageHost, (img, name) => this.setImage(img, name));
+    fileDropTarget(stageHost, (img, name) => this.setImage(img, name), (p, name) => this.importFrom(p, name));
 
     // detection settings (placed by the view)
     this.textInput = el('input', { type: 'text', class: 'text', placeholder: textPlaceholder, value: defaultText,
@@ -121,6 +125,8 @@ export class LetterWorkspace {
   }
 
   setImage(img, name = '') {
+    this.importInfo = this._pendingImport || null;
+    this._pendingImport = null;
     this.empty.style.display = 'none';
     this.imageName = name;
     this.angleInput.value = 0; this.angleOut.textContent = '0°';
@@ -179,8 +185,116 @@ export class LetterWorkspace {
     }
     this.lastDetectMs = performance.now() - t0;
     this.selected.clear();
+    if (this.importInfo) { this._applyImport(); return; }
     if (this._labelMode()) { this._changed(); this._readSheetLabels(this.det); return; }
     if (this.textInput.value.trim()) this.applyText(true); else this._changed();
+  }
+
+  // ---- one picture per letter, from a zip or a folder ----
+  importMenu() {
+    const close = modal('Import letters', el('div', {},
+      el('p', {}, 'Pick a zip or a folder with one picture per letter (PNG, JPG, WebP, GIF or BMP). Glyphwave puts them on one sheet, finds each letter and names it from its file name.'),
+      el('p', { class: 'small muted' }, 'File names that work: A.png, a.png, 7.png, A_upper.png, a_lower.png, uppercase_B.png, 0041.png, U+0021.png, exclamation.png, question_mark.png. Folders named upper and lower work too. Names Glyphwave isn\'t sure about are shown in yellow, and letters it can\'t name are left for you.')),
+      [{ label: 'A folder', onclick: () => { setTimeout(() => this.importLetters('folder')); } },
+        { label: 'A zip file', primary: true, onclick: () => { setTimeout(() => this.importLetters('zip')); } }]);
+    return close;
+  }
+
+  async importLetters(kind) {
+    let r;
+    try { r = await window.gw.importLetters(kind); } catch (e) { toast(e.message || String(e)); return; }
+    if (r) await this._importSet(r);
+  }
+
+  async importFrom(p, name) {
+    let r;
+    try { r = p ? await window.gw.importLettersFrom(p) : null; } catch (e) { toast(e.message || String(e)); return; }
+    if (!r) { toast(`Couldn't open ${name}.`); return; }
+    await this._importSet(r);
+  }
+
+  async _importSet(r) {
+    if (!r.files.length) { toast(`No letter pictures were found in ${r.name}.`); return; }
+    const closeMsg = toast(`Reading ${r.files.length} letter pictures…`, 60000);
+    try {
+      const loaded = [], failed = [];
+      for (const f of r.files) {
+        try { loaded.push({ img: await loadImageFromData(f.dataUrl), file: f }); } catch { failed.push(f.name); }
+      }
+      if (!loaded.length) { toast("None of those pictures could be opened."); return; }
+      const labels = lettersFromFileNames(loaded.map((o) => o.file.name));
+      // folders called upper / lower (or caps / small) say which case a letter is
+      loaded.forEach((o, i) => {
+        const dirs = o.file.rel.split('/').slice(0, -1).join(' ').toLowerCase();
+        const l = labels[i];
+        if (!l.ch || !/^[a-z]$/i.test(l.ch) || !dirs) return;
+        if (/\b(upper|uppercase|caps?|capitals?|big|majuscules?)\b/.test(dirs)) l.ch = l.ch.toUpperCase();
+        else if (/\b(lower|lowercase|small|minuscules?)\b/.test(dirs)) l.ch = l.ch.toLowerCase();
+      });
+      // check for repeated letters again now that folders may have changed some
+      labels.forEach((l) => { if (l.ch && l.strong) l.sure = true; });
+      markDuplicates(labels);
+      // keep each letter a sensible size: big enough for detail, small enough for one sheet
+      const biggest = Math.max(...loaded.map(({ img }) => Math.max(img.naturalWidth, img.naturalHeight)));
+      let scale = Math.min(1, 720 / biggest);
+      let sheet;
+      for (let tries = 0; tries < 4; tries++) {
+        const raws = loaded.map(({ img }) => {
+          const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const x = c.getContext('2d', { willReadFrequently: true });
+          x.imageSmoothingQuality = 'high';
+          x.drawImage(img, 0, 0, w, h);
+          return x.getImageData(0, 0, w, h);
+        });
+        sheet = composeLetterSheet(raws, labels.map((l) => l.ch), { mode: this.mode });
+        if (sheet.width <= 12000 && sheet.height <= 12000 && sheet.width * sheet.height <= 60e6) break;
+        scale *= Math.sqrt(40e6 / (sheet.width * sheet.height)) * 0.95;
+      }
+      const cv = document.createElement('canvas'); cv.width = sheet.width; cv.height = sheet.height;
+      cv.getContext('2d').putImageData(new ImageData(sheet.data, sheet.width, sheet.height), 0, 0);
+      this._pendingImport = { cells: sheet.cells, labels, names: loaded.map((o) => o.file.name), failed, skipped: r.skipped, tooMany: r.tooMany, empty: sheet.empty, source: r.name, cols: sheet.cols };
+      this.textInput.value = '';
+      this.textFromLabels = null;
+      this.setImage(cv, r.name);
+    } finally { closeMsg(); }
+  }
+
+  // After finding the letters on an imported sheet: one letter per picture, named from its file.
+  _applyImport() {
+    const info = this.importInfo;
+    const sel = this.stage.sel || { x: 0, y: 0 };
+    const ox = Math.round(sel.x), oy = Math.round(sel.y);
+    const groups = info.cells.map(() => []);
+    for (const g of this.glyphs) {
+      const cx = (g.x0 + g.x1) / 2 + ox, cy = (g.y0 + g.y1) / 2 + oy;
+      const k = info.cells.findIndex((c) => cx >= c.x0 && cx < c.x1 && cy >= c.y0 && cy < c.y1);
+      if (k >= 0) groups[k].push(g);
+    }
+    const out = [];
+    groups.forEach((gs, k) => {
+      if (!gs.length) return;
+      let m = gs[0];
+      for (const g of gs.slice(1)) m = mergeTwo(m, g);
+      const l = info.labels[k];
+      out.push({ ...m, line: Math.floor(k / info.cols), ch: l.ch || null, guessed: !!l.ch && !l.sure, fromFile: info.names[k] });
+    });
+    this.glyphs = out;
+    const names = out.map((g) => g.ch);
+    if (names.length && names.every((c) => c && [...c].length === 1)) { this.textFromLabels = names.join(''); this.textInput.value = this.textFromLabels; }
+    this._changed();
+    if (info.reported) return;
+    info.reported = true;
+    const named = out.filter((g) => g.ch).length, unsure = out.filter((g) => g.guessed).length;
+    const blank = info.cells.length - out.length;
+    let msg = `Imported ${out.length} ${out.length === 1 ? 'letter' : 'letters'} from ${info.source} and named ${named} from their file names.`;
+    if (unsure) msg += ` ${unsure} ${unsure === 1 ? 'name is' : 'names are'} in yellow, so give ${unsure === 1 ? 'it' : 'them'} a quick check.`;
+    if (out.length - named) msg += ` ${out.length - named} still ${out.length - named === 1 ? 'needs' : 'need'} a name.`;
+    if (blank) msg += ` ${blank} ${blank === 1 ? 'picture looked' : 'pictures looked'} empty.`;
+    if (info.failed.length) msg += ` ${info.failed.length} couldn't be opened.`;
+    if (info.tooMany) msg += ' Only the first 400 pictures were used.';
+    if (info.skipped) msg += ` ${info.skipped} ${info.skipped === 1 ? 'was' : 'were'} too big to use.`;
+    toast(msg, 7000);
   }
 
   // Read printed labels when there is a grid, the option is on and you haven't typed your own text.
@@ -263,7 +377,7 @@ export class LetterWorkspace {
   queries() { return this.glyphs.map((g) => ({ ...this.query(g), ch: g.ch })); }
 
   samples() {
-    return this.glyphs.filter((g) => g.ch).map((g) => ({ ch: g.ch, crop: glyphCrop(this.det.ink, this.det.labels, g, 1), x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1, line: g.line, spread: !!this.grid }));
+    return this.glyphs.filter((g) => g.ch).map((g) => ({ ch: g.ch, crop: glyphCrop(this.det.ink, this.det.labels, g, 1), x0: g.x0, y0: g.y0, x1: g.x1, y1: g.y1, line: g.line, spread: !!this.grid || !!this.importInfo }));
   }
 
   // RGBA cut-outs for lettering

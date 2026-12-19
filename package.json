@@ -1,6 +1,6 @@
 {
   "name": "glyphwave",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Glyphwave: identify fonts from pictures, make your own font files, and write with your own drawn letters.",
   "main": "src/main/main.mjs",
   "scripts": {
@@ -23,7 +23,8 @@
   "devDependencies": {
     "electron": "^39.8.10",
     "electron-builder": "^26.18.0",
-    "pngjs": "^7.0.0"
+    "pngjs": "^7.0.0",
+    "resedit": "^2.0.3"
   },
   "type": "module",
   "productName": "Glyphwave",
@@ -67,7 +68,7 @@
           ]
         }
       ],
-      "icon": "assets/icon.png",
+      "icon": "assets/icon.ico",
       "signAndEditExecutable": false,
       "artifactName": "Glyphwave-${version}-windows-${arch}.${ext}"
     },
@@ -91,11 +92,12 @@
           ]
         }
       ],
-      "icon": "assets/icon.png",
+      "icon": "assets/icon.icns",
       "category": "public.app-category.graphics-design",
       "artifactName": "Glyphwave-${version}-mac-${arch}.${ext}"
     },
-    "publish": null
+    "publish": null,
+    "afterPack": "tools/set-exe-icon.cjs"
   },
   "desktopName": "glyphwave.desktop"
 }
